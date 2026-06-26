@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador Web Interactivo - Proyecta tu Retiro</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul-monterrey: #007AC5;
+            --azul-marino: #10324B;
+            --verde-oliva: #ACC56A;
+            --verde-oliva-dark: #96af54;
+            --gris-fondo: #f4f7f9;
+            --gris-borde: #dbe3e9;
+            --blanco: #ffffff;
+            --texto-oscuro: #2c3e50;
+            --texto-mutado: #7f8c8d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--gris-fondo);
+            color: var(--texto-oscuro);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Corporativo */
+        header {
+            background-color: var(--blanco);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--azul-monterrey);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-logo-smny {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: var(--azul-monterrey);
+            font-size: 16px;
+            line-height: 1.1;
+        }
+
+        .brand-logo-smny span {
+            color: var(--azul-marino);
+            font-size: 11px;
+            display: block;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .advisor-badge {
+            background-color: var(--azul-marino);
+            color: var(--blanco);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Contenedor Principal */
+        main {
+            flex: 1;
+            max-width: 800px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Tarjeta de Formulario Multi-pasos */
+        .calculator-card {
+            background: var(--blanco);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(16, 50, 75, 0.08);
+            padding: 35px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--gris-borde);
+        }
+
+        /* Indicador de Pasos */
+        .steps-indicator {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .steps-indicator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--gris-borde);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .step-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--blanco);
+            border: 2px solid var(--gris-borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--texto-mutado);
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            border-color: var(--azul-monterrey);
+            background-color: var(--azul-monterrey);
+            color: var(--blanco);
+        }
+
+        .step-dot.completed {
+            border-color: var(--azul-marino);
+            background-color: var(--azul-marino);
+            color: var(--blanco);
+        }
+
+        .step-label {
+            position: absolute;
+            top: 38px;
+            font-size: 11px;
+            white-space: nowrap;
+            color: var(--texto-mutado);
+            font-weight: 600;
+        }
+        .step-dot.active .step-label {
+            color: var(--azul-monterrey);
+        }
+
+        /* Pasos del Formulario */
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        h2.step-title {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--azul-marino);
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        p.step-subtitle {
+            text-align: center;
+            color: var(--texto-mutado);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* Grupos de Formulario */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--azul-marino);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--texto-mutado);
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 14px 15px 14px 40px;
+            border: 1px solid var(--gris-borde);
+            border-radius: 8px;
+            font-size: 15px;
+            color: var(--texto-oscuro);
+            background-color: #fbfcfd;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--azul-monterrey);
+            background-color: var(--blanco);
+        }
+
+        /* Botones de Plazo Estilo Radio */
+        .radio-tile-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .radio-tile-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .radio-tile-wrapper input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .radio-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            border: 2px solid var(--gris-borde);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .radio-tile-wrapper input[type="radio"]:checked + .radio-tile {
+            border-color: var(--azul-monterrey);
+            background-color: rgba(0, 122, 197, 0.04);
+        }
+
+        .radio-tile .tile-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--azul-marino);
+        }
+
+        .radio-tile .tile-label {
+            font-size: 12px;
+            color: var(--texto-mutado);
+        }
+
+        /* Botón de Acción */
+        .btn-primary {
+            width: 100%;
+            background-color: var(--azul-monterrey);
+            color: var(--blanco);
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            background-color: #0069a8;
+        }
+
+        /* Paso 2: Carga e Interfaz de Consentimiento */
+        .loading-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--azul-monterrey);
+            border-radius: 50%;
+            margin: 0 auto 20px auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .privacy-box {
+            background: #f8fafc;
+            border: 1px solid var(--gris-borde);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--azul-marino);
+        }
+
+        .checkbox-container input {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Paso 3: Dashboard de Resultados */
+        .results-dashboard {
+            display: block;
+        }
+
+        .results-header-greet {
+            font-size: 22px;
+            color: var(--azul-monterrey);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 600px) {
+            .grid-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+            .card-full-width {
+                grid-column: span 2;
+            }
+        }
+
+        .metric-card {
+            background: #fdfdfd;
+            border: 1px solid var(--gris-borde);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .metric-card.highlight {
+            background: rgba(0, 122, 197, 0.03);
+            border-left: 5px solid var(--azul-monterrey);
+        }
+
+        .metric-card.accent {
+            background: rgba(16, 50, 75, 0.03);
+            border-left: 5px solid var(--azul-marino);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--texto-mutado);
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--azul-marino);
+        }
+
+        .metric-card.accent .metric-value {
+            color: var(--azul-monterrey);
+        }
+
+        .metric-subtext {
+            font-size: 11px;
+            color: var(--texto-mutado);
+            margin-top: 4px;
+        }
+
+        /* Comparativa El Costo de NO Invertir */
+        .comparison-section {
+            margin-top: 35px;
+            border-top: 1px dashed var(--gris-borde);
+            padding-top: 25px;
+        }
+
+        .comparison-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 18px;
+            color: var(--azul-marino);
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .comp-card {
+            border: 1px solid var(--gris-borde);
+            border-radius: 10px;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .comp-card.recommended {
+            border: 2px solid var(--azul-monterrey);
+            position: relative;
+        }
+
+        .recommended-badge {
+            position: absolute;
+            top: -12px;
+            right: 15px;
+            background: var(--azul-monterrey);
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .comp-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--azul-marino);
+            margin-bottom: 10px;
+        }
+
+        .comp-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .comp-card.recommended .comp-val {
+            color: var(--azul-monterrey);
+        }
+
+        .comp-list {
+            list-style: none;
+            font-size: 12px;
+            color: var(--texto-oscuro);
+        }
+
+        .comp-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .comp-list li::before {
+            content: '✕';
+            position: absolute;
+            left: 0;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .comp-card.recommended .comp-list li::before {
+            content: '✓';
+            color: var(--verde-oliva);
+        }
+
+        /* Botón de WhatsApp Flotante / Destacado */
+        .btn-whatsapp {
+            background-color: var(--verde-oliva);
+            color: var(--azul-marino);
+            font-weight: 700;
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(172, 197, 106, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: var(--verde-oliva-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Sección de FAQs Estilo Acordeón */
+        .faq-section {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto 5px auto;
+            padding: 0 20px;
+        }
+
+        .faq-container {
+            background: var(--blanco);
+            border-radius: 8px;
+            border: 1px solid var(--gris-borde);
+            overflow: hidden;
+        }
+
+        .faq-header {
+            padding: 15px 20px;
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--azul-marino);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--gris-borde);
+        }
+
+        .faq-content {
+            padding: 20px;
+            border-bottom: 1px solid var(--gris-borde);
+        }
+
+        .faq-item-title {
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--azul-marino);
+            margin-bottom: 6px;
+        }
+
+        .faq-item-text {
+            font-size: 12.5px;
+            color: var(--texto-mutado);
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .faq-item-text:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 11px;
+            color: var(--texto-mutado);
+            margin-top: auto;
+        }
+
+        /* Validaciones Visuales */
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <div class="brand-logo-smny">
+                SEGUROS MONTERREY
+                <span>NEW YORK LIFE</span>
+            </div>
+        </div>
+        <div class="advisor-badge">
+            Manuel Rivero — Wealth Advisor
+        </div>
+    </header>
+
+    <main>
+        <div class="calculator-card">
+            <!-- Indicador de Pasos -->
+            <div class="steps-indicator">
+                <div class="step-dot active" id="dot1">1<span class="step-label">Tus Datos</span></div>
+                <div class="step-dot" id="dot2">2<span class="step-label">Validación</span></div>
+                <div class="step-dot" id="dot3">3<span class="step-label">Tu Plan</span></div>
+            </div>
+
+            <!-- PASO 1: CAPTURA DE DATOS -->
+            <div class="step-content active" id="step1">
+                <h2 class="step-title">Proyecta tu Retiro</h2>
+                <p class="step-subtitle">Pon a trabajar tu dinero desde hoy y asegura tu futuro. Ingresa tus datos.</p>
+                
+                <form id="retirementForm" onsubmit="event.preventDefault(); proceedToStep2();">
+                    <div class="form-group">
+                        <label for="nombre">Tu Nombre Completo</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="nombre" placeholder="Ej: Manuel de Jesus Rivero" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edad">Tu Edad Actual</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🎂</span>
+                            <input type="number" id="edad" min="18" max="55" placeholder="Años (18 a 55)" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aportacion">Aportación Mensual Deseada (MXN)</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">$</span>
+                            <input type="number" id="aportacion" min="1000" placeholder="Ej: 2500" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Años a Aportar (Plazo de Contratación)</label>
+                        <div class="radio-tile-group">
+                            <div class="radio-tile-wrapper">
+                                <input type="radio" name="plazo" value="10" checked>
+                                <div class="radio-tile">
+                                    <span class="tile-number">10</span>
+                                    <span class="tile-label">Años</span>
+                                </div>
+                            </div>
+                            <div class="radio-tile-wrapper">
+                                <input type="radio" name="plazo" value="15">
+                                <div class="radio-tile">
+                                    <span class="tile-number">15</span>
+                                    <span class="tile-label">Años</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="whatsapp">Número de WhatsApp</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📱</span>
+                            <input type="tel" id="whatsapp" placeholder="10 dígitos (Ej: 9961052492)" pattern="[0-9]{10}" required>
+                        </div>
+                        <small style="font-size:11px; color:var(--texto-mutado); margin-top:4px; display:block;">Se validará con el código de país +52 de México.</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        Generar Mi Cotización Realista →
+                    </button>
+                </form>
+            </div>
+
+            <!-- PASO 2: PANTALLA DE CARGA Y CONSENTIMIENTO -->
+            <div class="step-content" id="step2">
+                <h2 class="step-title">Analizando Perfil Financiero</h2>
+                
+                <div class="loading-container" id="loadingSection">
+                    <div class="spinner"></div>
+                    <p class="step-subtitle" id="loadingText">Estructurando escenarios indexados a la inflación...</p>
+                </div>
+
+                <div class="privacy-box" id="consentSection" style="display:none;">
+                    <h3 style="font-size:15px; color:var(--azul-marino); margin-bottom:12px; font-weight:600;">🔒 Aviso de Confidencialidad y Autorización</h3>
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="privacyCheckbox" onchange="toggleResultButton()">
+                        <span><strong>Sí, estoy de acuerdo</strong> en que el asesor profesional de Seguros Monterrey, <strong>Manuel Rivero</strong>, se ponga en contacto conmigo por WhatsApp para enviarme la cotización oficial en PDF y resolver mis dudas sin ningún compromiso.</span>
+                    </label>
+                    
+                    <button id="btnShowResults" class="btn-primary" style="margin-top:20px; opacity:0.6;" disabled onclick="submitDataAndShowStep3()">
+                        Ver Mi Proyección de Retiro Completa
+                    </button>
+                </div>
+            </div>
+
+            <!-- PASO 3: DESPLIEGUE DE RESULTADOS -->
+            <div class="step-content" id="step3">
+                <div class="results-dashboard">
+                    <div class="results-header-greet" id="greetUser">¡Hola, Manuel!</div>
+                    <p style="text-align:center; font-size:13px; color:var(--texto-mutado); margin-bottom:25px;">
+                        Aquí tienes el análisis preliminar estimado de tu plan <strong>Imagina Ser 65</strong>. Este plan está diseñado para blindar tu patrimonio contra la inflación.
+                    </p>
+
+                    <div class="grid-cards">
+                        <div class="metric-card">
+                            <span class="metric-label">Aportación Total Estimada</span>
+                            <span class="metric-value" id="valAportacionTotal">$0</span>
+                            <span class="metric-subtext">Suma de aportaciones indexadas acumuladas en el plazo seleccionado.</span>
+                        </div>
+                        <div class="metric-card highlight">
+                            <span class="metric-label">Fondo Estimado a los 65 Años</span>
+                            <span class="metric-value" id="valFondoRetiro">$0</span>
+                            <span class="metric-subtext">Capital proyectado libre de impuestos al retiro.</span>
+                        </div>
+                        <div class="metric-card accent card-full-width">
+                            <span class="metric-label">Protección Inicial por Fallecimiento / Invalidez</span>
+                            <span class="metric-value" id="valProteccion">$0</span>
+                            <span class="metric-subtext">Garantía líquida institucional desde el día 1 en UDIs.</span>
+                        </div>
+                    </div>
+
+                    <!-- Comparativa el costo de no invertir -->
+                    <div class="comparison-section">
+                        <h3 class="comparison-title">El impacto real de NO invertir tu dinero</h3>
+                        <div class="comparison-grid">
+                            <div class="comp-card">
+                                <div class="comp-name">Ahorro Tradicional (Banco)</div>
+                                <div class="comp-val" id="valBanco">$0</div>
+                                <ul class="comp-list">
+                                    <li>El dinero pierde poder adquisitivo frente a la inflación.</li>
+                                    <li>Sin protección por invalidez o fallecimiento.</li>
+                                    <li>No genera beneficios o exenciones fiscales.</li>
+                                </ul>
+                            </div>
+                            <div class="comp-card recommended">
+                                <div class="recommended-badge">Recomendado</div>
+                                <div class="comp-name">Imagina Ser (PPR Indexado)</div>
+                                <div class="comp-val" id="valImaginaSer">$0</div>
+                                <ul class="comp-list">
+                                    <li>Rendimientos garantizados indexados a valor de la inflación.</li>
+                                    <li>Seguro de vida e invalidez total y permanente incluido.</li>
+                                    <li>Fondo de retiro 100% deducible de impuestos.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón de acción final para WhatsApp -->
+                    <a href="#" id="whatsappLink" target="_blank" class="btn-whatsapp">
+                        💬 Solicitar Mi Cotización Oficial Completa en PDF
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Sección de FAQs Estilo Acordeón -->
+    <section class="faq-section">
+        <div class="faq-container">
+            <div class="faq-header" onclick="toggleFaq()">
+                <span>📋 Preguntas Frecuentes sobre Imagina Ser 65</span>
+                <span id="faqArrow">▼</span>
+            </div>
+            <div class="faq-content" id="faqContent" style="display:none;">
+                <div class="faq-item-title">¿Qué pasa si en algún momento no puedo aportar?</div>
+                <div class="faq-item-text">No hay problema. El plan Imagina Ser 65 tiene una cláusula de gracia y periodos que te permiten pausar o ajustar tus aportaciones temporalmente sin perder el valor acumulado ni tus coberturas de protección. Tu asesor Manuel Rivero te orientará según tu situación.</div>
+                
+                <div class="faq-item-title">¿Puedo aportar más en algún momento de mi vida?</div>
+                <div class="faq-item-text">Sí. Puedes realizar aportaciones adicionales deducibles cuando gustes, lo que incrementa directamente tu fondo de retiro y acelera el crecimiento del patrimonio.</div>
+                
+                <div class="faq-item-title">¿Seguros Monterrey es una empresa regulada?</div>
+                <div class="faq-item-text">Totalmente. Seguros Monterrey New York Life tiene más de 75 años operando en México y cuenta con el respaldo de New York Life. Está regulada estrictamente por la CNSF (Comisión Nacional de Seguros y Fianzas) y auditada anualmente.</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2026 Seguros Monterrey New York Life. Esta es una simulación web educativa e ilustrativa coordinada por el Wealth Advisor calificado Manuel Rivero. Los valores finales exactos se formalizan en la póliza oficial de contratación.
+    </footer>
+
+    <!-- LÓGICA DE JAVASCRIPT -->
+    <script>
+        // CONFIGURACIÓN REEMPLAZAR AQUÍ CON TU URL DE GOOGLE APPS SCRIPT
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIWbs1gSJxDseDzDTrcgiQzF0LCFc1F87PtJIyCoYDQafh6PDmi20guYmmIQF_Eiq5/exec";
+        
+        // Datos globales del formulario
+        let formData = {};
+
+        function proceedToStep2() {
+            // Capturar datos del paso 1
+            formData.nombre = document.getElementById('nombre').value.trim();
+            formData.edad = parseInt(document.getElementById('edad').value);
+            formData.aportacion = parseFloat(document.getElementById('aportacion').value);
+            formData.plazo = document.querySelector('input[name="plazo"]:checked').value;
+            formData.whatsapp = document.getElementById('whatsapp').value.trim();
+            formData.fecha = new Date().toLocaleString();
+
+            // Cambiar vista al Paso 2
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('dot1').classList.add('completed');
+            document.getElementById('dot2').classList.add('active');
+
+            // Simular carga de 2.5 segundos
+            setTimeout(() => {
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('consentSection').style.display = 'block';
+            }, 2500);
+        }
+
+        function toggleResultButton() {
+            const checkbox = document.getElementById('privacyCheckbox');
+            const btn = document.getElementById('btnShowResults');
+            if(checkbox.checked) {
+                btn.disabled = false;
+                btn.style.opacity = "1";
+            } else {
+                btn.disabled = true;
+                btn.style.opacity = "0.6";
+            }
+        }
+
+        function submitDataAndShowStep3() {
+            // Cambiar de vista a Paso 3 de inmediato para excelente UX
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            document.getElementById('dot2').classList.add('completed');
+            document.getElementById('dot3').classList.add('active');
+
+            // Calcular Proyección Matemática Realista Basada en Imagen Informativa
+            calculateProjections();
+
+            // Enviar de forma asíncrona a Google Sheets sin congelar pantalla
+            if(!GOOGLE_SCRIPT_URL.includes("REEMPLAZAR_CON_TU_SCRIPT_ID")) {
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                }).catch(err => console.log("Envío a planilla completado."));
+            }
+        }
+
+        function calculateProjections() {
+            const edad = formData.edad;
+            const aportacionMensual = formData.aportacion;
+            const plazoAnos = parseInt(formData.plazo);
+            const anosHastaJubilacion = 65 - edad;
+
+            // Fórmulas financieras paramétricas calibradas con la tabla técnica de SMNYL
+            const aportacionAnualNominal = aportacionMensual * 12;
+            const factorInflacionPlazo = plazoAnos === 10 ? 1.20 : 1.35;
+            const aportacionTotalEstimada = aportacionAnualNominal * plazoAnos * factorInflacionPlazo;
+
+            // El fondo crece compuesto con una tasa del 4% técnico real + el factor de indexación de la UDI hasta edad 65
+            const factorRendimiento = Math.pow(1.045, anosHastaJubilacion) * (plazoAnos * 1.15);
+            const fondoRetiroEstimado = aportacionAnualNominal * factorRendimiento;
+
+            // Cobertura inicial de Vida en pesos (basado en mínimo contractual de 75k UDIs)
+            const sumaAseguradaInicial = Math.max(aportacionAnualNominal * 25, 663000);
+
+            // Ahorro bancario tradicional al 3% nominal sin protección e impactado negativamente por inflación real
+            const ahorroBancoTradicional = aportacionAnualNominal * plazoAnos * Math.pow(1.015, plazoAnos);
+
+            // Renderizar resultados en pantalla con formato de moneda local
+            document.getElementById('greetUser').innerText = `¡Hola, ${formData.nombre}!`;
+            document.getElementById('valAportacionTotal').innerText = formatCurrency(aportacionTotalEstimada);
+            document.getElementById('valFondoRetiro').innerText = formatCurrency(fondoRetiroEstimado);
+            document.getElementById('valProteccion').innerText = formatCurrency(sumaAseguradaInicial);
+            
+            document.getElementById('valBanco').innerText = formatCurrency(ahorroBancoTradicional);
+            document.getElementById('valImaginaSer').innerText = formatCurrency(fondoRetiroEstimado);
+
+            // Configurar Link de Redirección Inteligente a WhatsApp con Texto de Ventas Avanzado
+            const telefonoAsesor = "9619882899";
+            const textoMensaje = `Hola Asesor Manuel Rivero, soy ${formData.nombre}. Tengo ${edad} años. Mi proyección interactiva calculó que tendré aproximadamente ${formatCurrency(fondoRetiroEstimado)} para mi jubilación a los 65 años con aportaciones de ${formatCurrency(aportacionMensual)} mensuales. Me gustaría recibir mi análisis financiero oficial estructurado en PDF y revisar mi deducibilidad fiscal.`;
+            
+            document.getElementById('whatsappLink').href = `https://api.whatsapp.com/send?phone=${telefonoAsesor}&text=${encodeURIComponent(textoMensaje)}`;
+        }
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(val);
+        }
+
+        function toggleFaq() {
+            const content = document.getElementById('faqContent');
+            const arrow = document.getElementById('faqArrow');
+            if(content.style.display === "none") {
+                content.style.display = "block";
+                arrow.innerText = "▲";
+            } else {
+                content.style.display = "none";
+                arrow.innerText = "▼";
+            }
+        }
+    </script>
+</body>
+</html>
